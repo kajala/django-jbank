@@ -232,14 +232,14 @@ class StatementAdmin(BankAdminBase):
 
     def statement_date_short(self, obj):
         assert isinstance(obj, Statement)
-        return date_format(obj.end_date, "SHORT_DATE_FORMAT")
+        return date_format(obj.end_date, "SHORT_DATE_FORMAT") if obj.end_date else ""
 
     statement_date_short.short_description = _("date")  # type: ignore
     statement_date_short.admin_order_field = "end_date"  # type: ignore
 
     def record_date_short(self, obj):
         assert isinstance(obj, Statement)
-        return date_format(obj.record_date, "SHORT_DATE_FORMAT")
+        return date_format(obj.record_date, "SHORT_DATE_FORMAT") if obj.record_date else ""
 
     record_date_short.short_description = _("record date")  # type: ignore
     record_date_short.admin_order_field = "record_date"  # type: ignore
@@ -504,13 +504,13 @@ class StatementRecordAdmin(BankAdminBase):
     is_reconciled_bool.boolean = True  # type: ignore
 
     def value_date_short(self, obj):
-        return date_format(obj.value_date, "SHORT_DATE_FORMAT")
+        return date_format(obj.value_date, "SHORT_DATE_FORMAT") if obj.value_date else ""
 
     value_date_short.short_description = _("date.short")  # type: ignore
     value_date_short.admin_order_field = "value_date"  # type: ignore
 
     def record_date_short(self, obj):
-        return date_format(obj.record_date, "SHORT_DATE_FORMAT")
+        return date_format(obj.record_date, "SHORT_DATE_FORMAT") if obj.record_date else ""
 
     record_date_short.short_description = _("record date")  # type: ignore
     record_date_short.admin_order_field = "record_date"  # type: ignore
@@ -702,7 +702,7 @@ class ReferencePaymentRecordAdmin(BankAdminBase):
     is_reconciled_bool.boolean = True  # type: ignore
 
     def record_date_short(self, obj):
-        return date_format(obj.record_date, "SHORT_DATE_FORMAT")
+        return date_format(obj.record_date, "SHORT_DATE_FORMAT") if obj.record_date else ""
 
     record_date_short.short_description = _("date.short")  # type: ignore
     record_date_short.admin_order_field = "record_date"  # type: ignore
@@ -798,7 +798,7 @@ class ReferencePaymentBatchAdmin(BankAdminBase):
     )
 
     def record_date_short(self, obj):
-        return date_format(obj.record_date, "SHORT_DATE_FORMAT")
+        return date_format(obj.record_date, "SHORT_DATE_FORMAT") if obj.record_date else ""
 
     record_date_short.short_description = _("record date")  # type: ignore
     record_date_short.admin_order_field = "record_date"  # type: ignore
