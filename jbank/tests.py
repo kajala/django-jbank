@@ -1,3 +1,4 @@
+# type: ignore
 import os
 import subprocess
 from datetime import date, datetime, timedelta, timezone

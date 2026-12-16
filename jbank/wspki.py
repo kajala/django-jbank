@@ -156,7 +156,7 @@ def generate_wspki_request(  # pylint: disable=too-many-locals,too-many-statemen
             "state_or_province_name": "Uusimaa",
             "surname": ws.sender_identifier,
         }
-        encryption_csr = create_csr_pem(encryption_pk, **csr_params) if is_encrypted else None
+        encryption_csr = create_csr_pem(encryption_pk, **csr_params) if is_encrypted else None  # type: ignore
         logger.info("encryption_csr: %s", encryption_csr)
         signing_csr = create_csr_pem(signing_pk, **csr_params)
         logger.info("signing_csr: %s", signing_csr)

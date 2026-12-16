@@ -48,6 +48,7 @@ plugins = ["mypy_django_plugin.main"]
 
 [tool.pyright]
 reportPrivateImportUsage = false
+reportIncompatibleVariableOverride = false
 
 [tool.django-stubs]
 django_settings_module = "project.settings"

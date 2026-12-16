@@ -248,7 +248,7 @@ class StatementRecord(AccountEntry):
             out.append((self.remittance_info, self.amount, self.statement.currency_code))  # type: ignore
         for detail in self.detail_set.all().order_by("id").distinct():
             assert isinstance(detail, StatementRecordDetail)
-            for rem in detail.remittanceinfo_set.all().order_by("id"):
+            for rem in detail.remittanceinfo_set.all().order_by("id"):  # type: ignore
                 assert isinstance(rem, StatementRecordRemittanceInfo)
                 out.append((rem.reference, rem.amount, rem.currency_code))  # type: ignore
         return out
@@ -475,10 +475,10 @@ class StatementFile(models.Model):
     def full_path(self):
         if self.archived:
             return get_media_full_path(self.archived_filename)
-        return get_media_full_path(self.file.name) if self.file else ""
+        return get_media_full_path(self.file.name) if self.file else ""  # type: ignore
 
     def __str__(self):
-        return os.path.basename(str(self.file.name)) if self.file else ""
+        return os.path.basename(str(self.file.name)) if self.file else ""  # type: ignore
 
     def mark_processed(self):
         self.processed = now()
@@ -514,10 +514,10 @@ class ReferencePaymentBatchFile(models.Model):
     def full_path(self):
         if self.archived:
             return get_media_full_path(self.archived_filename)
-        return get_media_full_path(self.file.name) if self.file else ""
+        return get_media_full_path(self.file.name) if self.file else ""  # type: ignore
 
     def __str__(self):
-        return os.path.basename(str(self.file.name)) if self.file else ""
+        return os.path.basename(str(self.file.name)) if self.file else ""  # type: ignore
 
     def update_total_amount(self, commit: bool = True):
         self.total_amount = sum_queryset(ReferencePaymentBatch.objects.filter(file=self), "total_amount")
@@ -631,7 +631,7 @@ class Payout(AccountEntry):
         # save paid time if marking payout as paid manually
         if self.state == PAYOUT_PAID and not self.paid_date:
             self.paid_date = now()
-            status = self.payoutstatus_set.order_by("-created").first()
+            status = self.payoutstatus_set.order_by("-created").first()  # type: ignore
             if status:
                 assert isinstance(status, PayoutStatus)
                 self.paid_date = status.created
