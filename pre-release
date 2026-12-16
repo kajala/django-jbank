@@ -36,6 +36,15 @@ if [ "$?" != "0" ]; then
 fi
 echo "Mypy cleared build (`dt -q -d`), proceeding..."
 
+# pyright
+dt -q
+pytight jbank
+if [ "$?" != "0" ]; then
+    echo "Pyright reported problems, terminating release"
+    exit 1
+fi
+echo "Pyright cleared build (`dt -q -d`), proceeding..."
+
 # pytype
 dt -q
 pytype --config pytype.cfg
