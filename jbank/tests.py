@@ -284,7 +284,7 @@ class Tests(TestCase):
                 ReferencePaymentBatch.objects.count(),
             ]
         )
-        self.assertEqual(counts2, counts1)
+        self.assertEqual(counts2, counts1)  # make sure we don't double process
 
     def test_parse_date_or_relative_date(self):
         tz = timezone.utc

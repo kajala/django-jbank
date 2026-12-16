@@ -459,7 +459,7 @@ class ReferencePaymentRecord(AccountEntry):
 
 class StatementFile(models.Model):
     created = models.DateTimeField(_("created"), default=now, db_index=True, blank=True, editable=False)
-    file = models.FileField(verbose_name=_("file"), upload_to="uploads")
+    file = models.FileField(verbose_name=_("file"), upload_to="uploads", db_index=True)
     original_filename = SafeCharField(_("original filename"), blank=True, default="", max_length=256, db_index=True)
     tag = SafeCharField(_("tag"), blank=True, max_length=64, default="", db_index=True)
     errors = SafeTextField(_("errors"), max_length=4086, default="", blank=True)
@@ -487,7 +487,7 @@ class StatementFile(models.Model):
 
 class ReferencePaymentBatchFile(models.Model):
     created = models.DateTimeField(_("created"), default=now, db_index=True, blank=True, editable=False)
-    file = models.FileField(verbose_name=_("file"), upload_to="uploads")
+    file = models.FileField(verbose_name=_("file"), upload_to="uploads", db_index=True)
     original_filename = SafeCharField(_("original filename"), blank=True, default="", max_length=256, db_index=True)
     tag = SafeCharField(_("tag"), blank=True, max_length=64, default="", db_index=True)
     timestamp = models.DateTimeField(_("timestamp"), default=None, null=True, db_index=True, blank=True, editable=False)
@@ -686,13 +686,7 @@ class Payout(AccountEntry):
     group_status.fget.short_description = _("payment.group.status")  # type: ignore  # pytype: disable=attribute-error
 
 
-class PayoutStatusManager(models.Manager):
-    def is_file_processed(self, filename: str) -> bool:
-        return self.filter(file_name=os.path.basename(filename)).exists()
-
-
 class PayoutStatus(models.Model):
-    objects = PayoutStatusManager()
     payout = models.ForeignKey(
         Payout,
         verbose_name=_("payout"),

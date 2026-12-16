@@ -82,8 +82,9 @@ def parse_start_and_end_date(tz: Any, **options) -> Tuple[Optional[date], Option
 
 
 def save_or_store_media(file: models.FileField, filename: str):
-    """Saves FileField filename as relative path if it's under MEDIA_ROOT.
-    Otherwise writes file under media root.
+    """
+    Saves FileField filename as relative path if it's under MEDIA_ROOT.
+    Otherwise, writes file under media root.
     """
     if is_media_full_path(filename):
         file.name = strip_media_root(filename)  # type: ignore

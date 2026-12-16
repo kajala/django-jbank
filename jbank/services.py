@@ -1,4 +1,5 @@
 import logging
+import os
 from datetime import datetime, date, timedelta
 from decimal import Decimal
 from typing import Optional
@@ -9,8 +10,18 @@ from django.db.models import QuerySet, Sum, Q, F
 from django.utils.timezone import now
 from django.utils.translation import gettext as _
 from jacc.models import EntryType
+from jutil.format import strip_media_root
 
-from jbank.models import AccountBalance, CurrencyExchange, ReferencePaymentBatch, ReferencePaymentBatchFile, ReferencePaymentRecord
+from jbank.models import (
+    AccountBalance,
+    CurrencyExchange,
+    ReferencePaymentBatch,
+    ReferencePaymentBatchFile,
+    ReferencePaymentRecord,
+    Statement,
+    StatementFile,
+    PayoutStatus,
+)
 from jbank.svm import ASSIGNABLE_REFERENCE_PAYMENT_BATCH_HEADER_FIELDS, ASSIGNABLE_REFERENCE_PAYMENT_RECORD_FIELDS, get_account_by_account_number
 
 logger = logging.getLogger(__name__)  # type: ignore
@@ -171,3 +182,75 @@ def create_reference_payment_record_by_svm_record_data(batch: ReferencePaymentBa
     rec.save()
     logger.info("ReferencePaymentRecord %s created to ReferencePaymentBatch %s", batch, batch)
     return rec
+
+
+def is_statement_file_processed(full_path: str, verbose: bool = False) -> bool:
+    """
+    Checks if the statement file has been processed already.
+    :param full_path: Full path to file name
+    :param verbose: Extended debug output
+    :return: True if file has been processed
+    """
+    if not full_path.startswith("/"):
+        raise ValueError(_("This function only accepts absolute paths as input"))
+    filename_base = os.path.basename(full_path)
+    if Statement.objects.filter(name=filename_base).exists():
+        if verbose:
+            logger.info("Skipping existing bank statement file since name %s", filename_base)
+        return True
+    if StatementFile.objects.filter(original_filename=full_path).exists():
+        if verbose:
+            logger.info("Skipping existing bank statement file since original filename %s", full_path)
+        return True
+    file_rel = strip_media_root(full_path)
+    if StatementFile.objects.filter(file=file_rel).exists():
+        if verbose:
+            logger.info("Skipping existing bank statement file since file %s", file_rel)
+        return True
+    return False
+
+
+def is_reference_payment_file_processed(full_path: str, verbose: bool = False) -> bool:
+    """
+    Checks if the reference payment file has been processed already.
+    :param full_path: Full path to file name
+    :param verbose: Extended debug output
+    :return: True if file has been processed
+    """
+    if not full_path.startswith("/"):
+        raise ValueError(_("This function only accepts absolute paths as input"))
+    filename_base = os.path.basename(full_path)
+    if ReferencePaymentBatch.objects.filter(name=filename_base).exists():
+        if verbose:
+            logger.info("Skipping existing reference payment file since name %s", filename_base)
+        return True
+    if ReferencePaymentBatchFile.objects.filter(original_filename=full_path).exists():
+        if verbose:
+            logger.info("Skipping existing reference payment file since original filename %s", full_path)
+        return True
+    file_rel = strip_media_root(full_path)
+    if ReferencePaymentBatchFile.objects.filter(file=file_rel).exists():
+        if verbose:
+            logger.info("Skipping existing reference payment file since file %s", file_rel)
+        return True
+    return False
+
+
+def is_payout_status_file_processed(full_path: str, verbose: bool = False) -> bool:
+    """
+    Checks if payout status file has been processed already.
+    :param full_path: Full path to file name
+    :param verbose: Extended debug output
+    :return: True if file has been processed
+    """
+    filename_base = os.path.basename(full_path)
+    if PayoutStatus.objects.filter(file_name=filename_base).exists():
+        if verbose:
+            logger.info("Skipping existing payout status file since file name %s", filename_base)
+        return True
+    file_rel = strip_media_root(full_path)
+    if PayoutStatus.objects.filter(file_path=file_rel).exists():
+        if verbose:
+            logger.info("Skipping existing payout status file since file path %s", file_rel)
+        return True
+    return False

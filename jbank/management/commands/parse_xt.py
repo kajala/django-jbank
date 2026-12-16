@@ -6,6 +6,7 @@ from time import perf_counter
 from django.core.exceptions import ValidationError
 from django.core.management.base import CommandParser
 from django.utils.timezone import now
+from jutil.format import strip_media_root
 
 from jbank.camt import (
     camt053_get_account_iban,
@@ -17,9 +18,11 @@ from jbank.camt import (
 )
 from jbank.helpers import get_or_create_bank_account, save_or_store_media
 from jbank.files import list_dir_files
-from jbank.models import Statement, StatementFile, StatementRecord, StatementRecordDetail
+from jbank.models import StatementFile, StatementRecord, StatementRecordDetail
 from jbank.parsers import parse_filename_suffix
 from jutil.command import SafeCommand
+
+from jbank.services import is_statement_file_processed
 
 logger = logging.getLogger(__name__)
 
@@ -113,15 +116,11 @@ class Command(SafeCommand):
                 continue
 
             if options["delete_old"]:
-                Statement.objects.filter(name=plain_filename).delete()
+                obj = StatementFile.objects.get(file=strip_media_root(filename))
+                logger.info("Deleting %s", obj)
+                obj.delete()
 
-            if Statement.objects.filter(name=plain_filename).exists():
-                if verbose:
-                    logger.info("Skipping existing camt.053 since name %s", plain_filename)
-                continue
-            if StatementFile.objects.filter(original_filename=filename).exists():
-                if verbose:
-                    logger.info("Skipping existing camt.053 since original filename %s", filename)
+            if is_statement_file_processed(filename, verbose=verbose):
                 continue
 
             logger.info("Importing camt.053 %s", plain_filename)
@@ -133,7 +132,7 @@ class Command(SafeCommand):
             file = StatementFile(original_filename=filename, tag=options["tag"], created=time_now)
             file.save()
             save_or_store_media(file.file, filename)
-            file.save()
+            file.save(update_fields=["file"])
 
             for data in [statement]:
                 if options["auto_create_accounts"]:

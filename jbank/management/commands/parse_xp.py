@@ -9,6 +9,8 @@ from jbank.pain002 import process_pain002_file_content
 from jbank.models import PayoutStatus
 from jutil.command import SafeCommand
 
+from jbank.services import is_payout_status_file_processed
+
 logger = logging.getLogger(__name__)
 
 
@@ -56,7 +58,7 @@ class Command(SafeCommand):
         verbose = options["verbose"]
         files = list_dir_files(options["path"], "." + options["suffix"])
         for f in files:
-            if PayoutStatus.objects.is_file_processed(f):
+            if is_payout_status_file_processed(f, verbose=verbose):
                 if not options["force"]:
                     if verbose:
                         logger.info("Skipping existing pain.002 since file name %s", f)

@@ -2,13 +2,16 @@ import logging
 import os
 from pprint import pformat
 from time import perf_counter
-
+from django.core.exceptions import ImproperlyConfigured
 from django.core.management.base import CommandParser
 from django.utils.timezone import now
+from django.utils.translation import gettext as _
+from jutil.format import is_media_full_path, strip_media_root
 from jbank.helpers import get_or_create_bank_account, save_or_store_media
+from jbank.services import is_statement_file_processed
 from jbank.svm import create_statement
 from jbank.files import list_dir_files
-from jbank.models import Statement, StatementFile
+from jbank.models import StatementFile
 from jbank.parsers import parse_filename_suffix
 from jbank.tito import parse_tiliote_statements_from_file, TO_STATEMENT_SUFFIXES
 from jutil.command import SafeCommand
@@ -33,11 +36,18 @@ class Command(SafeCommand):
         files = list_dir_files(options["path"])
         for filename in files:
             plain_filename = os.path.basename(filename)
-
             if parse_filename_suffix(plain_filename).upper() not in TO_STATEMENT_SUFFIXES:
                 if verbose:
                     logger.info("Ignoring non-TO file %s", filename)
                 continue
+
+            if options["test"]:
+                statements = parse_tiliote_statements_from_file(filename)
+                logger.info("%s", pformat(statements))
+                continue
+
+            if not is_media_full_path(filename):
+                raise ImproperlyConfigured(_("Files must be under MEDIA_ROOT to detected correctly have they been processed or not"))
 
             if options["resolve_original_filenames"]:
                 found = StatementFile.objects.filter(statement__name=plain_filename).first()
@@ -48,20 +58,12 @@ class Command(SafeCommand):
                     logger.info("Original TO statement filename of %s resolved to %s", found, filename)
 
             if options["delete_old"]:
-                Statement.objects.filter(name=plain_filename).delete()
+                obj = StatementFile.objects.get(file=strip_media_root(filename))
+                logger.info("Deleting %s", obj)
+                obj.delete()
 
-            if options["test"]:
-                statements = parse_tiliote_statements_from_file(filename)
-                logger.info("%s", pformat(statements))
-                continue
-
-            if Statement.objects.filter(name=plain_filename).exists():
-                if verbose:
-                    logger.info("Skipping existing TO since name %s", plain_filename)
-                continue
-            if StatementFile.objects.filter(original_filename=filename).exists():
-                if verbose:
-                    logger.info("Skipping existing TO since original filename %s", filename)
+            # make sure we haven't processed this file yet
+            if is_statement_file_processed(filename, verbose=verbose):
                 continue
 
             logger.info("Importing statement file %s", filename)
@@ -73,7 +75,7 @@ class Command(SafeCommand):
             file = StatementFile(original_filename=filename, tag=options["tag"], created=time_now)
             file.save()
             save_or_store_media(file.file, filename)
-            file.save()
+            file.save(update_fields=["file"])
 
             for data in statements:
                 if options["auto_create_accounts"]:
