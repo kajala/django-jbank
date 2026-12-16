@@ -31,7 +31,7 @@ class Command(SafeCommand):
         parser.add_argument("--resolve-original-filenames", action="store_true")
         parser.add_argument("--tag", type=str, default="")
 
-    def do(self, *args, **options):  # pylint: disable=too-many-branches
+    def do(self, *args, **options):  # pylint: disable=too-many-branches,too-many-locals
         verbose = options["verbose"]
         files = list_dir_files(options["path"])
         for filename in files:
