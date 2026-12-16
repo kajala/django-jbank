@@ -243,6 +243,8 @@ def is_payout_status_file_processed(full_path: str, verbose: bool = False) -> bo
     :param verbose: Extended debug output
     :return: True if file has been processed
     """
+    if not full_path.startswith("/"):
+        raise ValueError(_("This function only accepts absolute paths as input"))
     filename_base = os.path.basename(full_path)
     if PayoutStatus.objects.filter(file_name=filename_base).exists():
         if verbose:
