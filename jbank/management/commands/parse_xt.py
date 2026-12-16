@@ -52,14 +52,14 @@ class Command(SafeCommand):
                 d_ntry = d_stmt.get("Ntry", [])
                 recs = list(StatementRecord.objects.all().filter(statement__file=sf).order_by("id"))
                 if len(recs) != len(d_ntry):
-                    raise ValidationError(f"Statement record counts do not match in id={sf.id} ({sf})")
+                    raise ValidationError(f"Statement record counts do not match in id={sf.pk} ({sf})")
                 for ix, ntry in enumerate(d_ntry):
                     rec = recs[ix]
                     assert isinstance(rec, StatementRecord)
                     for dtl_batch in ntry.get("NtryDtls", []):
                         rec_detail_list = list(StatementRecordDetail.objects.all().filter(record=rec))
                         if len(rec_detail_list) != len(dtl_batch.get("TxDtls", [])):
-                            raise ValidationError(f"Statement record detail counts do not match in id={sf.id} ({sf})")
+                            raise ValidationError(f"Statement record detail counts do not match in id={sf.pk} ({sf})")
                         for dtl_ix, dtl in enumerate(dtl_batch.get("TxDtls", [])):
                             d = rec_detail_list[dtl_ix]
                             assert isinstance(d, StatementRecordDetail)

@@ -29,7 +29,7 @@ class Command(SafeCommand):
         for filename in zf.namelist():
             assert isinstance(filename, str)
             if options["verbose"]:
-                print("Importing {}".format(filename))
+                logger.info("Importing %s", filename)
             if filename.endswith(".json"):
                 content = zf.read(filename)
                 ws_data = json.loads(content.decode())
@@ -51,9 +51,9 @@ class Command(SafeCommand):
                     ws_data[k] = v
 
         if not ws_data:
-            print("Nothing to import!")
+            logger.info("Nothing to import!")
             return
         if "created" in ws_data:
             del ws_data["created"]
         ws = WsEdiConnection.objects.create(**ws_data)
-        logger.info("WsEdiConnection id=%s created", ws.id)
+        logger.info("WsEdiConnection id=%s created", ws.pk)

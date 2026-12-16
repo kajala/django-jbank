@@ -65,6 +65,7 @@ class Command(SafeCommand):
                     if rec is None:
                         logger.info("%s: ReferencePaymentRecord missing %s", file, json_dumps(rec_data))
                         if create_missing:
+                            assert batch is not None
                             rec = create_reference_payment_record_by_svm_record_data(batch, rec_data)
                             admin_log([rec], "Created missing record")
                             admin_log([file], f"Created missing record id={rec.pk}")

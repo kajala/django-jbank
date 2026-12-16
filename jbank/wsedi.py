@@ -42,7 +42,7 @@ def wsedi_execute(  # noqa
     end_date: Optional[date] = None,
     verbose: bool = False,
     cls: Callable = WsEdiSoapCall,
-    **kwargs
+    **kwargs,
 ) -> bytes:
     """
     Args:
@@ -66,7 +66,7 @@ def wsedi_execute(  # noqa
     soap_call = cls(connection=ws, command=command, **kwargs)
     soap_call.full_clean()
     soap_call.save()
-    call_str = "WsEdiSoapCall({})".format(soap_call.id)
+    call_str = "WsEdiSoapCall({})".format(soap_call.pk)
     try:
         content = ""
         if file_content:

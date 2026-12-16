@@ -32,7 +32,7 @@ class Command(SafeCommand):
         assert default_ws is None or isinstance(default_ws, WsEdiConnection)
         file_type = options["file_type"]
         if not file_type:
-            print("--file-type required (e.g. XL, NDCORPAYS, pain.001.001.03)")
+            logger.info("--file-type required (e.g. XL, NDCORPAYS, pain.001.001.03)")
             return
         test = options["test"]
 

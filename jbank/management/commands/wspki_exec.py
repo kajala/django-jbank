@@ -40,7 +40,7 @@ class Command(SafeCommand):
             ws.signing_key_file = ws.old_signing_key_file
             ws.encryption_key_file = ws.old_encryption_key_file
             ws.save()
-            logger.info("Restored old ws id=%s signing_key_file and encryption_key_file", ws.id)
+            logger.info("Restored old ws id=%s signing_key_file and encryption_key_file", ws.pk)
 
         cmd = options["cmd"]
         payout_party_id = options["payout_party_id"]
@@ -55,4 +55,4 @@ class Command(SafeCommand):
             lowercase_environment=options["lowercase_env"],
             verbose=True,
         )
-        print(format_xml_bytes(response).decode())
+        logger.info("%s", format_xml_bytes(response).decode())

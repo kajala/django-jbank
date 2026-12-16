@@ -1,3 +1,4 @@
+# type: ignore
 # pylint: disable=too-many-arguments
 import base64
 import logging

@@ -28,8 +28,10 @@ class Command(SafeCommand):
         parser.add_argument("--start-date", type=str)
         parser.add_argument("--end-date", type=str)
         parser.add_argument("--status", type=str)
+        parser.add_argument("--verbose", action="store_true")
 
     def do(self, *args, **options):  # pylint: disable=too-many-locals
+        verbose = options["verbose"]
         ws = WsEdiConnection.objects.get(id=options["ws"])
         assert isinstance(ws, WsEdiConnection)
         if ws and not ws.enabled:
@@ -51,14 +53,16 @@ class Command(SafeCommand):
             end_date=end_date,
             verbose=True,
         )
-        print(response)
+        if verbose:
+            logger.info("%s", response)
         root_el = ElementTree.fromstring(response)
         content_el = root_el.find("{http://bxd.fi/xmldata/}Content")
         if content_el is not None:
-            content_bytes = base64.b64decode(content_el.text)
-            print(content_bytes.decode())
+            content_bytes = base64.b64decode(content_el.text)  # type: ignore
+            if verbose:
+                logger.info("%s", content_bytes.decode())
             if file_reference:
                 full_path = get_media_full_path("downloads/" + file_reference + "." + file_type)
                 with open(full_path, "wb") as fp:
                     fp.write(content_bytes)
-                    print(full_path, "written")
+                    logger.info("%s written", full_path)

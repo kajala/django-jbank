@@ -38,15 +38,15 @@ class Command(SafeCommand):
             assert isinstance(obj, PayoutStatus)
             full_path = os.path.join(default_path, obj.file_name)
             if not os.path.isfile(full_path):
-                msg = "Error while updating file path of PayoutStatus id={}: File {} not found".format(obj.id, full_path)
+                msg = "Error while updating file path of PayoutStatus id={}: File {} not found".format(obj.pk, full_path)
                 if not options["ignore_errors"]:
                     raise Exception(msg)
                 logger.error(msg)
                 continue
             file_path = strip_media_root(full_path)
-            logger.info('PayoutStatus.objects.filter(id=%s).update(file_path="%s")', obj.id, file_path)
+            logger.info('PayoutStatus.objects.filter(id=%s).update(file_path="%s")', obj.pk, file_path)
             if not options["test"]:
-                PayoutStatus.objects.filter(id=obj.id).update(file_path=file_path)
+                PayoutStatus.objects.filter(id=obj.pk).update(file_path=file_path)
                 admin_log([obj], 'File path set as "{}" from terminal (parse_xp)'.format(full_path))
         logger.info("Done")
 

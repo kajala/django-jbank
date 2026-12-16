@@ -6,6 +6,7 @@ from typing import Any, Tuple, Optional, List
 from django.conf import settings
 from django.core.files import File
 from django.db import models
+from django.db.models.fields.files import FieldFile
 from django.utils.timezone import now
 from django.utils.translation import gettext_lazy as _
 from jacc.models import Account, AccountType, EntryType
@@ -81,7 +82,7 @@ def parse_start_and_end_date(tz: Any, **options) -> Tuple[Optional[date], Option
     return start_date, end_date
 
 
-def save_or_store_media(file: models.FileField, filename: str):
+def save_or_store_media(file: models.FileField | FieldFile, filename: str):
     """
     Saves FileField filename as relative path if it's under MEDIA_ROOT.
     Otherwise, writes file under media root.
