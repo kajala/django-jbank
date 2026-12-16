@@ -2,11 +2,12 @@
 import base64
 import logging
 import os
+from django.core.exceptions import ImproperlyConfigured
 from django.core.management.base import CommandParser
-from django.utils.timezone import now
+from django.utils.translation import gettext as _
+from jutil.format import is_media_full_path
 from jutil.xml import xml_to_dict
 from jbank.helpers import parse_start_and_end_date
-from jbank.pain002 import process_pain002_file_content
 from jbank.models import WsEdiConnection
 from jbank.wsedi import wsedi_execute
 from jutil.command import SafeCommand
@@ -33,7 +34,6 @@ class Command(SafeCommand):
         parser.add_argument("--status", type=str, default="", help="E.g. DLD, NEW")
         parser.add_argument("--file-reference", type=str, help="Download single file based on file reference")
         parser.add_argument("--list-only", action="store_true")
-        parser.add_argument("--process-pain002", action="store_true")
         parser.add_argument("--start-date", type=str)
         parser.add_argument("--end-date", type=str)
         parser.add_argument("--ws", type=int)
@@ -54,8 +54,9 @@ class Command(SafeCommand):
 
         start_date, end_date = parse_start_and_end_date(ZoneInfo("Europe/Helsinki"), **options)
         path = os.path.abspath(options["path"])
+        if not is_media_full_path(path):
+            raise ImproperlyConfigured(_("Files must be under MEDIA_ROOT to detected correctly have they been processed or not"))
         command = "DownloadFileList"
-        time_now = now()
         file_reference = options["file_reference"]
         if file_reference:
             command = "DownloadFile"
@@ -63,7 +64,7 @@ class Command(SafeCommand):
         file_type = options["file_type"]
         verbose = options["verbose"]
         if command == "DownloadFileList" and not file_type:
-            print("--file-type required (e.g. TO, SVM, XP, NDCORPAYL, pain.002.001.03)")
+            logger.info("--file-type required (e.g. TO, SVM, XP, NDCORPAYL, pain.002.001.03)")
             return
 
         content = wsedi_execute(
@@ -100,16 +101,12 @@ class Command(SafeCommand):
                         )
                         file_data = xml_to_dict(content)
                         if "Content" not in file_data:
-                            logger.error("WS-EDI {} Content block missing: {}".format(command, file_data))
-                            raise Exception("WS-EDI {} Content block missing".format(command))
+                            logger.error("WS-EDI %s Content block missing: %s", command, file_data)
+                            raise Exception(f"WS-EDI {command} Content block missing")
                         bcontent = base64.b64decode(file_data["Content"])
                         with open(file_path, "wb") as fp:
                             fp.write(bcontent)
-                        logger.info("Wrote file {}".format(file_path))
-
-                        # process selected files immediately
-                        if options["process_pain002"] and file_type in ["XP", "pain.002.001.03", "NDCORPAYL"]:
-                            process_pain002_file_content(bcontent, file_path, created=time_now)
+                        logger.info("Wrote file %s", file_path)
                     else:
                         if verbose:
                             logger.info("Skipping old file %s", file_path)
