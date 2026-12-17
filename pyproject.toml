@@ -36,6 +36,9 @@ include-package-data = true
 where = ["."]
 include = ["jbank*"]
 
+[tool.setuptools.package-data]
+jbank = ["xmlsec1-examples/*"]
+
 [project.urls]
 "Homepage" = "https://github.com/kajala/django-jbank"
 "Issues" = "https://github.com/kajala/django-jbank/issues"

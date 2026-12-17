@@ -1,4 +1,5 @@
 recursive-include . *.txt *.md *.ini *.conf *.css *.png *.js *.html *.po *.mo *.xml *.typed *.toml
+recursive-include jbank/xmlsec1-examples *
 global-include *.html *.css *.js *.png *.jpg *.po *.mo *.txt *.md *.xml *.typed *.toml
 prune htmlcov
 prune venv
